@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SABIQ - Hadits Quest Battle</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#FFD700;--gold2:#FFA500;--gold3:#B8860B;
+  --red:#E53935;--red2:#FF5252;--red3:#B71C1C;
+  --blue:#1565C0;--blue2:#42A5F5;--blue3:#0D47A1;
+  --dark:#050A14;--dark2:#0A1628;--dark3:#0F1F3D;
+  --light:#F0E6C8;--cream:#FFF8E7;
+  --green:#00C853;--orange:#FF6D00;--purple:#EA80FC;--cyan:#40C4FF;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Lato',sans-serif;background:var(--dark);color:var(--light);min-height:100vh;overflow-x:hidden;}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.35;}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+.title-font{font-family:'Cinzel Decorative',serif;}
+.gold-text{color:var(--gold);text-shadow:0 0 20px rgba(255,215,0,.6);}
+.red-text{color:var(--red2);}
+.blue-text{color:var(--blue2);}
+.card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(255,215,0,.2);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);}
+.card-red{border-color:rgba(229,57,53,.55)!important;background:rgba(229,57,53,.08)!important;}
+.card-blue{border-color:rgba(21,101,192,.55)!important;background:rgba(21,101,192,.08)!important;}
+.btn{border:none;border-radius:14px;cursor:pointer;font-family:'Cinzel',serif;font-weight:700;font-size:15px;padding:14px 28px;transition:all .25s;position:relative;overflow:hidden;}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:.2s;}
+.btn:hover::after{opacity:1;}
+.btn:active{transform:scale(.96);}
+.btn-gold{background:linear-gradient(135deg,#B8860B,#FFD700,#FFA500);color:#050A14;box-shadow:0 6px 24px rgba(255,215,0,.4);}
+.btn-gold:hover{box-shadow:0 8px 32px rgba(255,215,0,.6);transform:translateY(-2px);}
+.btn-outline{background:rgba(255,255,255,.07);color:var(--light);border:1.5px solid rgba(255,255,255,.2);}
+.btn-red{background:linear-gradient(135deg,var(--red3),var(--red),var(--red2));color:#fff;}
+.btn-blue{background:linear-gradient(135deg,var(--blue3),var(--blue),var(--blue2));color:#fff;}
+
+/* ── SETUP ── */
+#setupScreen{padding:20px 16px;justify-content:center;}
+.setup-wrap{width:100%;max-width:580px;}
+.logo-area{text-align:center;margin-bottom:20px;}
+.logo-icon{font-size:72px;filter:drop-shadow(0 0 30px rgba(255,215,0,.8));animation:float 3s ease-in-out infinite;}
+.logo-title{font-size:30px;letter-spacing:3px;margin:8px 0 2px;}
+.logo-sub{font-size:11px;letter-spacing:4px;opacity:.5;text-transform:uppercase;}
+.logo-tagline{font-size:13px;color:var(--gold);margin-top:6px;font-style:italic;}
+.team-setup{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.team-card{padding:16px;border-radius:16px;text-align:center;}
+.team-emoji{font-size:40px;margin-bottom:6px;}
+.team-label{font-size:11px;letter-spacing:2px;opacity:.5;margin-bottom:5px;}
+.team-input{width:100%;background:rgba(255,255,255,.1);border:none;border-radius:10px;color:var(--light);font-family:'Cinzel',serif;font-size:14px;font-weight:700;padding:9px 12px;text-align:center;outline:none;transition:.2s;}
+.team-input:focus{background:rgba(255,255,255,.15);box-shadow:0 0 0 2px rgba(255,215,0,.4);}
+/* Setup mode selector */
+.mode-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.mode-btn{padding:10px 6px;border-radius:12px;cursor:pointer;border:1.5px solid rgba(255,215,0,.25);background:rgba(255,255,255,.04);text-align:center;transition:.2s;font-family:'Cinzel',serif;}
+.mode-btn:hover{border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.06);}
+.mode-btn.selected{border-color:var(--gold);background:rgba(255,215,0,.12);box-shadow:0 0 12px rgba(255,215,0,.2);}
+.mode-btn .mode-icon{font-size:22px;margin-bottom:3px;}
+.mode-btn .mode-name{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+.mode-btn .mode-desc{font-size:10px;opacity:.55;margin-top:2px;}
+.rules-box{font-size:12px;line-height:1.9;margin-bottom:14px;}
+.rule-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:3px;}
+
+/* ── WHEEL SCREEN ── */
+#wheelScreen{padding:14px;justify-content:flex-start;}
+.wheel-wrap{width:100%;max-width:580px;}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:12px;}
+.score-card{border-radius:14px;padding:10px;text-align:center;transition:.3s;}
+.score-card.active{transform:scale(1.04);box-shadow:0 0 20px rgba(255,215,0,.15);}
+.score-name{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:2px;}
+.score-val{font-size:26px;font-weight:900;font-family:'Cinzel Decorative',serif;}
+.score-hp{margin-top:3px;}
+.hp-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:2px;}
+.hp-fill{height:100%;border-radius:3px;transition:width .6s;}
+.score-mid{text-align:center;}
+.vs-text{font-size:18px;color:var(--gold);font-family:'Cinzel Decorative',serif;}
+.round-text{font-size:10px;opacity:.5;letter-spacing:2px;}
+.round-num{font-size:17px;color:var(--gold);font-weight:700;}
+/* Streak badge */
+.streak-badge{display:none;font-size:10px;font-weight:700;font-family:'Cinzel',serif;margin-top:2px;}
+.streak-badge.show{display:block;}
+
+/* POWER CARDS */
+.power-row{display:flex;justify-content:center;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+.power-card{padding:4px 8px;border-radius:8px;font-size:9.5px;font-weight:700;cursor:pointer;border:1.5px solid;transition:.2s;font-family:'Cinzel',serif;display:flex;align-items:center;gap:3px;letter-spacing:.5px;user-select:none;}
+.power-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.5);}
+.power-card.used{opacity:.22!important;cursor:not-allowed!important;filter:grayscale(1);pointer-events:none!important;}
+.power-joker{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.1);}
+.power-double{border-color:#00E676;color:#00E676;background:rgba(0,230,118,.1);}
+.power-freeze{border-color:#40C4FF;color:#40C4FF;background:rgba(64,196,255,.1);}
+.power-steal{border-color:#EA80FC;color:#EA80FC;background:rgba(234,128,252,.1);}
+.power-shield{border-color:#FFD740;color:#FFD740;background:rgba(255,215,64,.1);}
+.power-hint{border-color:#FF6D00;color:#FF6D00;background:rgba(255,109,0,.1);}
+.power-card.power-active{animation:powerGlow .5s ease-in-out infinite alternate;}
+.power-count{display:inline-block;background:rgba(255,255,255,.2);border-radius:6px;padding:0 4px;font-size:9px;margin-left:2px;}
+
+/* TURN BANNER */
+.turn-banner{text-align:center;border-radius:10px;padding:6px;margin-bottom:12px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);}
+.turn-label{font-size:11px;letter-spacing:2px;opacity:.6;}
+.turn-name{font-size:15px;font-weight:700;font-family:'Cinzel',serif;}
+.turn-subtext{font-size:10px;opacity:.45;margin-top:1px;}
+
+/* WHEEL */
+.wheel-container{position:relative;width:280px;height:280px;margin:0 auto 14px;}
+.wheel-pointer{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid var(--gold);filter:drop-shadow(0 4px 8px rgba(255,215,0,.8));z-index:10;}
+#wheelCanvas{border-radius:50%;box-shadow:0 0 40px rgba(255,215,0,.3),0 0 80px rgba(0,0,0,.6);}
+.wheel-center-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,#FFD700,#B8860B);border:none;cursor:pointer;font-family:'Cinzel Decorative',serif;color:#050A14;font-size:10px;font-weight:900;box-shadow:0 0 20px rgba(255,215,0,.6),0 4px 16px rgba(0,0,0,.5);transition:.2s;z-index:20;letter-spacing:.5px;}
+.wheel-center-btn:hover{box-shadow:0 0 32px rgba(255,215,0,.9);}
+.wheel-center-btn:active{transform:translate(-50%,-50%) scale(.92);}
+.wheel-center-btn:disabled{opacity:.5;cursor:not-allowed;}
+.spin-result{text-align:center;margin-bottom:10px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.spin-cat{font-size:18px;font-weight:700;font-family:'Cinzel',serif;}
+.spin-pts{font-size:11px;opacity:.7;margin-top:2px;}
+
+/* QUESTION MODAL */
+.q-modal-bg{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:14px;}
+.q-modal-bg.show{display:flex;}
+.q-modal{background:linear-gradient(160deg,#0F1F3D,#1A2F5A);border:1px solid rgba(255,215,0,.3);border-radius:22px;padding:22px;max-width:560px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:modalIn .4s cubic-bezier(.2,1.2,.3,1);max-height:93vh;overflow-y:auto;}
+.q-timer-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.q-timer-bar{flex:1;height:9px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;}
+.q-timer-fill{height:100%;border-radius:5px;transition:width 1s linear,background .3s;}
+.q-timer-num{font-size:17px;font-weight:700;min-width:30px;text-align:right;font-family:'Cinzel',serif;}
+.q-type-badge{display:inline-block;padding:3px 12px;border-radius:18px;font-size:10px;letter-spacing:2px;font-weight:700;}
+.q-category{font-size:12px;opacity:.6;font-style:italic;}
+.q-diff-badge{font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700;letter-spacing:1px;}
+.q-text{font-size:16px;line-height:1.6;font-weight:600;margin-bottom:18px;font-family:'Cinzel',serif;}
+.q-options{display:grid;gap:9px;margin-bottom:14px;}
+.q-option{padding:12px 14px;border-radius:11px;cursor:pointer;font-size:13px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);color:var(--light);font-family:'Lato',sans-serif;font-weight:700;display:flex;align-items:center;gap:11px;transition:.2s;text-align:left;width:100%;}
+.q-option:not(:disabled):hover{background:rgba(255,215,0,.12);border-color:rgba(255,215,0,.4);}
+.q-option:disabled{cursor:default;}
+.q-option.correct{background:rgba(0,200,83,.2)!important;border-color:#00C853!important;animation:correctPulse .4s;}
+.q-option.wrong{background:rgba(255,60,60,.2)!important;border-color:#FF4444!important;animation:shake .4s;}
+.q-option.hint-glow{border-color:rgba(255,109,0,.6)!important;background:rgba(255,109,0,.1)!important;}
+.q-opt-key{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;background:rgba(255,215,0,.2);color:var(--gold);}
+.q-option.correct .q-opt-key{background:#00C853;color:#fff;}
+.q-option.wrong .q-opt-key{background:#FF4444;color:#fff;}
+.tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.q-explanation{border-radius:11px;padding:13px;margin-bottom:12px;font-size:13px;line-height:1.7;animation:slideUp .35s;}
+.q-explanation.correct-exp{background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.4);}
+.q-explanation.wrong-exp{background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.4);}
+.q-explanation.timeout-exp{background:rgba(255,165,0,.1);border:1px solid rgba(255,165,0,.4);}
+.exp-head{font-weight:700;font-size:14px;margin-bottom:5px;}
+.siapa-hint{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.hint-pill{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:700;background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.3);color:var(--gold);cursor:pointer;transition:.2s;}
+.hint-pill.revealed{background:rgba(255,215,0,.28);cursor:default;}
+.hint-pill:hover:not(.revealed){background:rgba(255,215,0,.24);}
+.fill-input-wrap{margin-bottom:14px;}
+.fill-input{width:100%;background:rgba(255,255,255,.1);border:2px solid rgba(255,215,0,.3);border-radius:11px;color:var(--light);font-family:'Cinzel',serif;font-size:17px;font-weight:700;padding:13px;text-align:center;outline:none;transition:.2s;letter-spacing:2px;text-transform:uppercase;}
+.fill-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,215,0,.2);}
+.freeze-bar{display:none;background:rgba(64,196,255,.15);border:1px solid rgba(64,196,255,.5);border-radius:9px;padding:6px 12px;margin-bottom:9px;font-size:11px;color:#40C4FF;font-weight:700;text-align:center;font-family:'Cinzel',serif;letter-spacing:1px;}
+.freeze-bar.show{display:block;animation:freezePulse 1s ease-in-out infinite;}
+.active-power-bar{display:none;border-radius:9px;padding:6px 12px;margin-bottom:9px;font-size:11px;font-weight:700;text-align:center;font-family:'Cinzel',serif;letter-spacing:.5px;}
+.active-power-bar.show{display:block;}
+/* Shield protected indicator */
+.shield-indicator{display:none;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.4);border-radius:9px;padding:5px 12px;font-size:11px;color:var(--gold);font-family:'Cinzel',serif;font-weight:700;text-align:center;margin-bottom:8px;}
+.shield-indicator.show{display:block;}
+
+/* COMBO DISPLAY */
+.combo-display{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:500;text-align:center;pointer-events:none;}
+.combo-display.show{display:block;animation:comboPop .8s forwards;}
+.combo-text{font-family:'Cinzel Decorative',serif;font-size:42px;color:var(--gold);text-shadow:0 0 30px rgba(255,215,0,.8),0 0 60px rgba(255,165,0,.5);}
+.combo-sub{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);opacity:.8;}
+
+/* ROUND END */
+.round-end-modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:14px;}
+.round-end-modal.show{display:flex;}
+.round-end-box{background:linear-gradient(160deg,#0F1F3D,#1A3060);border:2px solid rgba(255,215,0,.4);border-radius:26px;padding:24px;max-width:500px;width:100%;text-align:center;box-shadow:0 40px 100px rgba(0,0,0,.8);animation:modalIn .5s cubic-bezier(.2,1.2,.3,1);max-height:90vh;overflow-y:auto;}
+/* HALF-TIME modal */
+.halftime-banner{background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,165,0,.08));border:2px solid rgba(255,215,0,.5);border-radius:14px;padding:14px;margin-bottom:14px;}
+
+/* GAME OVER */
+#gameOverScreen{padding:20px 14px;justify-content:center;}
+.go-wrap{width:100%;max-width:580px;text-align:center;}
+
+/* PARTICLES */
+.particle{position:fixed;pointer-events:none;z-index:999;border-radius:50%;animation:particleFly 1.6s forwards;}
+
+/* ANIMATIONS */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes modalIn{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes correctPulse{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes popIn{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes comboPop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}40%{transform:translate(-50%,-50%) scale(1.2);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-60%) scale(.9);opacity:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes particleFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--px),var(--py)) scale(0);opacity:0}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 20px rgba(255,215,0,.6)}50%{text-shadow:0 0 40px rgba(255,215,0,1),0 0 80px rgba(255,165,0,.5)}}
+@keyframes powerGlow{from{box-shadow:0 0 4px currentColor}to{box-shadow:0 0 14px currentColor,0 0 26px currentColor}}
+@keyframes freezePulse{0%,100%{background:rgba(64,196,255,.15)}50%{background:rgba(64,196,255,.3)}}
+@keyframes shieldPulse{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.3)}50%{box-shadow:0 0 18px rgba(255,215,0,.7)}}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--gold3);border-radius:2px}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<!-- ══ SETUP SCREEN ══ -->
+<div class="screen active" id="setupScreen">
+  <div class="setup-wrap">
+    <div class="logo-area">
+      <div class="logo-icon">🕌</div>
+      <h1 class="title-font gold-text logo-title">SABIQ</h1>
+      <div class="logo-sub">Siapa Paling Tahu Hadits?</div>
+      <div class="logo-tagline">✨ Game Show Ilmu Hadits • SMP Kelas 9 ✨</div>
+    </div>
+    <div class="team-setup">
+      <div class="card card-red team-card">
+        <div class="team-emoji">🔴</div>
+        <div class="team-label">TIM 1</div>
+        <input class="team-input" id="t1name" placeholder="Nama Tim..." value="Tim Al-Farabi" maxlength="18">
+      </div>
+      <div class="card card-blue team-card">
+        <div class="team-emoji">🔵</div>
+        <div class="team-label">TIM 2</div>
+        <input class="team-input" id="t2name" placeholder="Nama Tim..." value="Tim Al-Ghazali" maxlength="18">
+      </div>
+    </div>
+
+    <!-- MODE SELECTOR -->
+    <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;opacity:.6;text-align:center;margin-bottom:8px;">⚙️ PILIH MODE PERMAINAN</div>
+    <div class="mode-row" id="modeRow">
+      <div class="mode-btn selected" onclick="selectMode('normal',this)">
+        <div class="mode-icon">⚔️</div>
+        <div class="mode-name">NORMAL</div>
+        <div class="mode-desc">7 ronde · 2 soal</div>
+      </div>
+      <div class="mode-btn" onclick="selectMode('marathon',this)">
+        <div class="mode-icon">🏃</div>
+        <div class="mode-name">MARATHON</div>
+        <div class="mode-desc">10 ronde · 3 soal</div>
+      </div>
+      <div class="mode-btn" onclick="selectMode('blitz',this)">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-name">BLITZ</div>
+        <div class="mode-desc">5 ronde · 15 dtk</div>
+      </div>
+    </div>
+
+    <div class="card rules-box" style="margin-bottom:14px;">
+      <div style="font-family:'Cinzel',serif;font-weight:700;color:var(--gold);margin-bottom:8px;font-size:13px;letter-spacing:1px;">⚔️ CARA BERMAIN</div>
+      <div class="rule-item">🎡 <span>Putar <b>Roda Kategori</b> untuk soal acak!</span></div>
+      <div class="rule-item">❤️ <span>Tiap tim punya <b>7 HP</b> — salah/habis waktu = -1 HP!</span></div>
+      <div class="rule-item">🔥 <span><b>Combo Streak:</b> Jawab benar 3x berturut = Poin BONUS!</span></div>
+      <div class="rule-item">🃏 <span><b>6 Power Card:</b> Joker, Double (×2), Freeze (timer beku), Steal, Shield (lindungi HP), Hint (singkirkan 2 pilihan salah)</span></div>
+      <div class="rule-item">🎯 <span>5 tipe soal: PG, Benar/Salah, Siapa Aku?, Isi Kata!, <b>+TANTANGAN CEPAT</b></span></div>
+      <div class="rule-item">🏅 <span>Poin bonus di Ronde <b>Emas</b> (ronde tengah) = poin ×1.5!</span></div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;font-size:17px;padding:17px;" onclick="startGame()">⚔️ MULAI PERTANDINGAN!</button>
+  </div>
+</div>
+
+<!-- ══ WHEEL SCREEN ══ -->
+<div class="screen" id="wheelScreen">
+  <div class="wheel-wrap">
+    <div class="scoreboard">
+      <div class="score-card card card-red" id="sc0">
+        <div class="score-name red-text" id="sname0">TIM 1</div>
+        <div class="score-val red-text" id="sval0">0</div>
+        <div class="score-hp">
+          <div style="font-size:9px;opacity:.6;letter-spacing:1px;">HP</div>
+          <div class="hp-bar"><div class="hp-fill" id="hp0" style="width:100%;background:linear-gradient(90deg,var(--red),var(--red2));"></div></div>
+          <div id="hptext0" style="font-size:10px;margin-top:2px;color:var(--red2);">❤️❤️❤️❤️❤️❤️❤️</div>
+        </div>
+        <div class="streak-badge" id="streak0" style="color:#FFD700;"></div>
+      </div>
+      <div class="score-mid">
+        <div class="vs-text">⚔️</div>
+        <div class="round-text">RONDE</div>
+        <div class="round-num" id="roundDisplay">1/7</div>
+        <div style="font-size:9px;opacity:.4;margin-top:1px;font-family:'Cinzel',serif;" id="qCountDisplay">Soal 1</div>
+        <div id="goldenRoundBadge" style="display:none;font-size:9px;color:#FFD700;font-family:'Cinzel',serif;letter-spacing:1px;margin-top:2px;animation:glowPulse 2s infinite;">★ RONDE EMAS ★</div>
+      </div>
+      <div class="score-card card card-blue" id="sc1">
+        <div class="score-name blue-text" id="sname1">TIM 2</div>
+        <div class="score-val blue-text" id="sval1">0</div>
+        <div class="score-hp">
+          <div style="font-size:9px;opacity:.6;letter-spacing:1px;">HP</div>
+          <div class="hp-bar"><div class="hp-fill" id="hp1" style="width:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));"></div></div>
+          <div id="hptext1" style="font-size:10px;margin-top:2px;color:var(--blue2);">❤️❤️❤️❤️❤️❤️❤️</div>
+        </div>
+        <div class="streak-badge" id="streak1" style="color:#FFD700;"></div>
+      </div>
+    </div>
+
+    <!-- POWER CARDS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div>
+        <div style="font-size:9px;opacity:.5;letter-spacing:2px;margin-bottom:4px;text-align:center;" id="pcLabel0">🃏 POWER — TIM 1</div>
+        <div class="power-row" id="pc0">
+          <div class="power-card power-joker" id="joker0" onclick="usePower(0,'joker')" title="Lewati giliran ini">🃏 JOKER</div>
+          <div class="power-card power-double" id="double0" onclick="usePower(0,'double')" title="Poin ×2">⚡ 2×</div>
+          <div class="power-card power-freeze" id="freeze0" onclick="usePower(0,'freeze')" title="Bekukan timer">❄️ BEKU</div>
+          <div class="power-card power-steal" id="steal0" onclick="usePower(0,'steal')" title="Rebut poin">🎯 REBUT</div>
+          <div class="power-card power-shield" id="shield0" onclick="usePower(0,'shield')" title="Lindungi HP dari -1">🛡️ TAMENG</div>
+          <div class="power-card power-hint" id="hint0" onclick="usePower(0,'hint')" title="Eliminasi 2 jawaban salah">💡 PETUNJUK</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:9px;opacity:.5;letter-spacing:2px;margin-bottom:4px;text-align:center;" id="pcLabel1">🃏 POWER — TIM 2</div>
+        <div class="power-row" id="pc1">
+          <div class="power-card power-joker" id="joker1" onclick="usePower(1,'joker')" title="Lewati giliran ini">🃏 JOKER</div>
+          <div class="power-card power-double" id="double1" onclick="usePower(1,'double')" title="Poin ×2">⚡ 2×</div>
+          <div class="power-card power-freeze" id="freeze1" onclick="usePower(1,'freeze')" title="Bekukan timer">❄️ BEKU</div>
+          <div class="power-card power-steal" id="steal1" onclick="usePower(1,'steal')" title="Rebut poin">🎯 REBUT</div>
+          <div class="power-card power-shield" id="shield1" onclick="usePower(1,'shield')" title="Lindungi HP dari -1">🛡️ TAMENG</div>
+          <div class="power-card power-hint" id="hint1" onclick="usePower(1,'hint')" title="Eliminasi 2 jawaban salah">💡 PETUNJUK</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-banner">
+      <div class="turn-label">GILIRAN</div>
+      <div class="turn-name" id="turnName" style="color:var(--red2)">TIM 1</div>
+      <div class="turn-subtext" id="turnSubtext"></div>
+    </div>
+
+    <div class="wheel-container">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="280" height="280"></canvas>
+      <button class="wheel-center-btn" id="spinBtn" onclick="spinWheel()">PUTAR!</button>
+    </div>
+
+    <div class="spin-result" id="spinResult">
+      <div style="font-size:12px;opacity:.5;font-style:italic;">← Putar roda untuk memulai!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUESTION MODAL ══ -->
+<div class="q-modal-bg" id="qModal">
+  <div class="q-modal">
+    <div class="q-timer-row">
+      <span style="font-size:18px;">⏱️</span>
+      <div class="q-timer-bar"><div class="q-timer-fill" id="qTimerFill" style="width:100%;"></div></div>
+      <div class="q-timer-num gold-text" id="qTimerNum">25</div>
+    </div>
+    <div class="freeze-bar" id="freezeBar">❄️ FREEZE AKTIF — WAKTU BERHENTI ❄️</div>
+    <div class="active-power-bar" id="activePowerBar"></div>
+    <div class="shield-indicator" id="shieldIndicator">🛡️ TAMENG AKTIF — HP Terlindungi!</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <span class="q-type-badge" id="qTypeBadge" style="background:rgba(255,215,0,.2);color:var(--gold);border:1px solid rgba(255,215,0,.4);">PILIHAN GANDA</span>
+      <span class="q-category" id="qCatText"></span>
+      <span class="q-diff-badge" id="qDiffBadge" style="background:rgba(0,200,83,.15);color:#00C853;border:1px solid rgba(0,200,83,.3);">MUDAH</span>
+      <span style="margin-left:auto;font-size:12px;color:var(--gold);font-weight:700;" id="qPtsLabel">💎 10 PTS</span>
+    </div>
+    <div class="q-text" id="qText">Pertanyaan akan muncul di sini...</div>
+    <div class="siapa-hint" id="siapaHints" style="display:none;"></div>
+    <div class="fill-input-wrap" id="fillWrap" style="display:none;">
+      <input class="fill-input" id="fillInput" placeholder="Ketik jawaban..." autocomplete="off">
+      <button class="btn btn-gold" style="width:100%;margin-top:9px;font-size:14px;" onclick="submitFill()">✅ JAWAB!</button>
+    </div>
+    <div id="qOptions"></div>
+    <div id="qExplanation" style="display:none;"></div>
+    <div id="qNextWrap" style="display:none;margin-top:4px;">
+      <button class="btn btn-gold" style="width:100%;font-size:14px;padding:13px;" onclick="nextStep()">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMBO DISPLAY -->
+<div class="combo-display" id="comboDisplay">
+  <div class="combo-text" id="comboText">🔥 COMBO x3!</div>
+  <div class="combo-sub" id="comboSub">+Bonus 15 Poin!</div>
+</div>
+
+<!-- ══ ROUND END MODAL ══ -->
+<div class="round-end-modal" id="roundEndModal">
+  <div class="round-end-box">
+    <div id="reContent"></div>
+    <div style="display:grid;gap:10px;margin-top:18px;" id="reButtons"></div>
+  </div>
+</div>
+
+<!-- ══ GAME OVER SCREEN ══ -->
+<div class="screen" id="gameOverScreen">
+  <div class="go-wrap" id="goContent"></div>
+</div>
+
+<script>
+/* ============================================================
+   BACKGROUND
+   ============================================================ */
+var bgC=document.getElementById('bgCanvas'),bgCtx=bgC.getContext('2d'),stars=[];
+function initBg(){
+  bgC.width=window.innerWidth;bgC.height=window.innerHeight;stars=[];
+  for(var s=0;s<120;s++)stars.push({x:Math.random()*bgC.width,y:Math.random()*bgC.height,r:Math.random()*1.5+.3,sp:Math.random()*.3+.1,a:Math.random(),da:Math.random()*.02-.01,hue:Math.random()<.3?45:220});
+}
+function drawBg(){
+  bgCtx.clearRect(0,0,bgC.width,bgC.height);
+  bgCtx.strokeStyle='rgba(212,160,23,0.04)';bgCtx.lineWidth=1;
+  for(var x=-40;x<bgC.width+40;x+=70)for(var y=-40;y<bgC.height+40;y+=60){
+    var ox=y%120===0?35:0;bgCtx.beginPath();
+    for(var k=0;k<6;k++){var a=k*Math.PI/3-Math.PI/6,px=x+ox+30*Math.cos(a),py=y+26*Math.sin(a);k===0?bgCtx.moveTo(px,py):bgCtx.lineTo(px,py);}
+    bgCtx.closePath();bgCtx.stroke();
+  }
+  for(var i=0;i<stars.length;i++){var s=stars[i];s.a+=s.da;if(s.a<0||s.a>1)s.da*=-1;bgCtx.beginPath();bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);bgCtx.fillStyle='hsla('+s.hue+',80%,80%,'+s.a+')';bgCtx.fill();s.y-=s.sp;if(s.y<0)s.y=bgC.height;}
+  requestAnimationFrame(drawBg);
+}
+window.addEventListener('resize',initBg);initBg();drawBg();
+
+/* ============================================================
+   WHEEL
+   ============================================================ */
+var SEGMENTS=[
+  {label:'BIOGRAFI',  pts:10,color:'#1a3a6b',accent:'#42A5F5',icon:'👳'},
+  {label:'2× POIN',   pts:20,color:'#1a4a1a',accent:'#00E676',icon:'⚡'},
+  {label:'HADITS',    pts:10,color:'#3a1a00',accent:'#FFA726',icon:'📖'},
+  {label:'SIAPA AKU?',pts:15,color:'#3a003a',accent:'#EA80FC',icon:'🤔'},
+  {label:'ISI KATA!', pts:12,color:'#003a3a',accent:'#40C4FF',icon:'✏️'},
+  {label:'BENAR/SALAH',pts:8,color:'#2a1a00',accent:'#FFD740',icon:'✅'},
+  {label:'BONUS!',    pts:25,color:'#3a0a00',accent:'#FF6D00',icon:'🎁'},
+  {label:'CEPAT!',    pts:18,color:'#2a002a',accent:'#FF80AB',icon:'⚡'},
+  {label:'HADITS',    pts:10,color:'#3a1a00',accent:'#FFA726',icon:'📖'},
+  {label:'BIOGRAFI',  pts:10,color:'#1a3a6b',accent:'#42A5F5',icon:'👳'},
+];
+var SEG=Math.PI*2/SEGMENTS.length;
+var wCanvas=document.getElementById('wheelCanvas'),wCtx=wCanvas.getContext('2d');
+var wheelAngle=0,spinning=false;
+
+function drawWheel(angle){
+  var cx=140,cy=140,r=126;
+  wCtx.clearRect(0,0,280,280);
+  wCtx.beginPath();wCtx.arc(cx,cy,r+6,0,Math.PI*2);
+  wCtx.strokeStyle='rgba(255,215,0,0.7)';wCtx.lineWidth=4;wCtx.stroke();
+  for(var i=0;i<SEGMENTS.length;i++){
+    var seg=SEGMENTS[i],start=angle+i*SEG,end=start+SEG;
+    wCtx.beginPath();wCtx.moveTo(cx,cy);wCtx.arc(cx,cy,r,start,end);wCtx.closePath();
+    wCtx.fillStyle=seg.color;wCtx.fill();
+    wCtx.strokeStyle=seg.accent+'55';wCtx.lineWidth=1.5;wCtx.stroke();
+    var grd=wCtx.createRadialGradient(cx,cy,20,cx,cy,r);
+    grd.addColorStop(0,'rgba(255,255,255,0.05)');grd.addColorStop(1,'rgba(0,0,0,0.25)');
+    wCtx.fillStyle=grd;wCtx.fill();
+    wCtx.save();var mid=start+SEG/2;
+    wCtx.translate(cx+78*Math.cos(mid),cy+78*Math.sin(mid));wCtx.rotate(mid+Math.PI/2);
+    wCtx.fillStyle=seg.accent;wCtx.font='bold 9px Cinzel,serif';wCtx.textAlign='center';wCtx.textBaseline='middle';
+    wCtx.fillText(seg.icon+' '+seg.label,0,-5);
+    wCtx.fillStyle='rgba(255,255,255,.55)';wCtx.font='8px Lato,sans-serif';wCtx.fillText(seg.pts+' PTS',0,7);
+    wCtx.restore();
+  }
+  wCtx.beginPath();wCtx.arc(cx,cy,36,0,Math.PI*2);
+  var cg=wCtx.createRadialGradient(cx-8,cy-8,2,cx,cy,36);
+  cg.addColorStop(0,'#FFE066');cg.addColorStop(1,'#7B5000');
+  wCtx.fillStyle=cg;wCtx.fill();wCtx.strokeStyle='rgba(255,215,0,.9)';wCtx.lineWidth=2;wCtx.stroke();
+}
+drawWheel(0);
+
+function getSegAtPointer(angle){
+  var pRad=(3*Math.PI/2-angle%(Math.PI*2)+4*Math.PI*2)%(Math.PI*2);
+  return Math.floor(pRad/SEG)%SEGMENTS.length;
+}
+function spinWheel(){
+  if(spinning)return;
+  var btn=document.getElementById('spinBtn');
+  btn.disabled=true;spinning=true;
+  document.getElementById('spinResult').innerHTML='<div style="animation:spin .6s linear infinite;display:inline-block;font-size:22px;">🎡</div>';
+  var targetIdx=Math.floor(Math.random()*SEGMENTS.length);
+  var tfa=3*Math.PI/2-targetIdx*SEG-SEG/2;
+  var minE=wheelAngle+5*Math.PI*2;
+  while(tfa<minE)tfa+=Math.PI*2;
+  tfa+=(Math.random()-.5)*SEG*.6;
+  var sa=wheelAngle,dur=4200+Math.random()*1500,st=null;
+  function step(ts){
+    if(!st)st=ts;var el=ts-st,t=Math.min(el/dur,1),ease=1-Math.pow(1-t,4);
+    wheelAngle=sa+(tfa-sa)*ease;drawWheel(wheelAngle);
+    if(t<1){requestAnimationFrame(step);}
+    else{wheelAngle=tfa;drawWheel(wheelAngle);spinning=false;btn.disabled=false;showSpinResult(getSegAtPointer(wheelAngle));}
+  }
+  requestAnimationFrame(step);
+}
+function showSpinResult(idx){
+  var seg=SEGMENTS[idx];
+  document.getElementById('spinResult').innerHTML=
+    '<div style="animation:popIn .5s;font-size:28px;">'+seg.icon+'</div>'+
+    '<div class="spin-cat" style="color:'+seg.accent+'">'+seg.label+'</div>'+
+    '<div class="spin-pts" style="color:'+seg.accent+'88">+'+seg.pts+' POIN</div>';
+  setTimeout(function(){openQuestion(idx);},900);
+}
+
+/* ============================================================
+   QUESTION BANK — EXPANDED (50+ soal)
+   ============================================================ */
+var BIOGRAFI_Q=[
+  /* mudah */
+  {q:"Sahabat manakah yang PALING BANYAK meriwayatkan hadits dari Rasulullah SAW?",opts:["Ibnu Abbas","Abu Hurairah","Anas bin Malik","Abdullah bin Umar"],ans:1,exp:"Abu Hurairah RA meriwayatkan lebih dari 5.300 hadits.",pts:10,diff:"mudah"},
+  {q:"Nu'man bin Basyir Al-Anshari dikenal sebagai apa?",opts:["Sahabat tertua Anshar","Bayi pertama lahir dari kaum Anshar pasca hijrah","Gubernur pertama Madinah","Penulis wahyu pertama"],ans:1,exp:"Nu'man bin Basyir adalah bayi pertama yang lahir dari kalangan Anshar setelah hijrah, bulan Jumadil Awal tahun ke-2 H.",pts:10,diff:"mudah"},
+  {q:"Anas bin Malik mulai berkhidmat kepada Rasulullah SAW sejak usia berapa?",opts:["7 tahun","10 tahun","13 tahun","15 tahun"],ans:1,exp:"Anas bin Malik RA mulai berkhidmat sejak usia 10 tahun, dibawa ibunya Ummu Sulaiman.",pts:10,diff:"mudah"},
+  {q:"Ibnu Abbas adalah putra dari siapa?",opts:["Abu Bakar","Umar bin Khattab","Abbas bin Abdul Muthalib","Ali bin Abi Thalib"],ans:2,exp:"Ibnu Abbas adalah Abdullah bin Abbas bin Abdul Muthalib, paman Rasulullah SAW.",pts:10,diff:"mudah"},
+  {q:"Abu Hurairah mendapat namanya karena sering membawa apa?",opts:["Seekor anjing kecil","Seekor kucing kecil","Seekor merpati","Seekor kambing"],ans:1,exp:"Abu Hurairah berarti 'Bapak Kucing Kecil'. Beliau ditemukan membawa anak kucing kecil.",pts:10,diff:"mudah"},
+  /* sedang */
+  {q:"Berapa jumlah hadits yang diriwayatkan Anas bin Malik RA?",opts:["914 hadits","1.170 hadits","2.286 hadits","5.300 hadits"],ans:2,exp:"Anas bin Malik RA meriwayatkan 2.286 hadits, urutan ke-3 terbanyak.",pts:12,diff:"sedang"},
+  {q:"Abu Sa'id Al-Khudri adalah orang ke berapa paling banyak meriwayatkan hadits?",opts:["Ke-3","Ke-5","Ke-7","Ke-10"],ans:2,exp:"Abu Sa'id Al-Khudri RA merupakan orang ke-7 terbanyak dengan 1.170 hadits.",pts:12,diff:"sedang"},
+  {q:"Nama asli Abu Hurairah menurut pendapat mayoritas ulama adalah...",opts:["Abdu Syams","Abdurrahman bin Shakhr","Abdullah bin Haram","Abu Bakar bin Hamzah"],ans:1,exp:"Nama paling masyhur Abu Hurairah adalah Abdurrahman bin Shakhr. Sebelumnya di masa jahiliyyah bernama Abdu Syams.",pts:12,diff:"sedang"},
+  {q:"Anas bin Malik RA wafat di kota mana?",opts:["Madinah","Makkah","Bashrah","Kufah"],ans:2,exp:"Anas bin Malik RA wafat di Bashrah pada tahun 93 H. Beliau adalah sahabat terakhir yang wafat di Bashrah.",pts:12,diff:"sedang"},
+  {q:"Ibnu Abbas dijuluki 'Turjumanul Qur'an' yang artinya...",opts:["Hafiz Al-Qur'an","Penerjemah/Penafsir Al-Qur'an","Penghafal hadits","Pemimpin para sahabat"],ans:1,exp:"Turjumanul Qur'an = Penerjemah/Penafsir Al-Qur'an. Ibnu Abbas dikenal sebagai penafsir Al-Qur'an terbaik di kalangan sahabat.",pts:12,diff:"sedang"},
+  /* sulit */
+  {q:"Ibnu Abbas mendapat gelar Al-'Abadillah bersama 3 sahabat lain. Siapa BUKAN termasuk Al-Abadillah?",opts:["Abdullah bin Umar","Abdullah bin Zubair","Abdullah bin Amr","Abdullah bin Abi Bakar"],ans:3,exp:"Al-'Abadillah: Ibnu Abbas, Ibnu Umar, Ibnu Zubair, dan Ibnu Amr — bukan Abdullah bin Abi Bakar.",pts:15,diff:"sulit"},
+  {q:"Pada perang apa Abu Sa'id Al-Khudri pertama kali berperang karena terlalu muda untuk Badar?",opts:["Uhud","Khandaq","Khaibar","Tabuk"],ans:0,exp:"Abu Sa'id Al-Khudri tidak ikut Badar (usia 13 th). Beliau pertama ikut perang Uhud dan selanjutnya 12 peperangan.",pts:15,diff:"sulit"},
+  {q:"Nu'man bin Basyir pernah menjadi gubernur di kota mana?",opts:["Bashrah","Kufah","Syam","Mesir"],ans:1,exp:"Nu'man bin Basyir pernah menjadi gubernur Kufah pada masa pemerintahan Muawiyah bin Abi Sufyan.",pts:15,diff:"sulit"},
+  {q:"Anas bin Malik berkhidmat kepada Rasulullah selama berapa tahun?",opts:["5 tahun","8 tahun","10 tahun","13 tahun"],ans:2,exp:"Anas bin Malik berkhidmat 10 tahun kepada Rasulullah SAW, dari usia 10 tahun hingga wafatnya Rasulullah.",pts:15,diff:"sulit"},
+  {q:"Berapa usia Abu Hurairah ketika pertama kali datang ke Madinah?",opts:["20 tahun","25 tahun","30 tahun","35 tahun"],ans:2,exp:"Abu Hurairah datang ke Madinah saat perang Khaibar tahun ke-7 H. Diperkirakan beliau berusia sekitar 30 tahun.",pts:15,diff:"sulit"},
+];
+
+var HADITS_Q=[
+  /* mudah */
+  {q:"Hadits ke-14 membahas keutamaan doa di waktu mana?",opts:["Setelah shalat fardhu","Antara adzan dan iqomah","Sepertiga malam","Saat sujud"],ans:1,exp:"Hadits ke-14 dari Anas RA: 'Doa antara adzan dan iqomah tidak akan ditolak.' (HR. an-Nasa'i, Shahih).",pts:10,diff:"mudah"},
+  {q:"Hadits ke-18 (Sayyidul Istighfar) diriwayatkan oleh sahabat siapa?",opts:["Anas bin Malik","Abu Hurairah","Syaddad bin Aus","Ibnu Umar"],ans:2,exp:"Sayyidul Istighfar (Hadits ke-18) dari Syaddad bin Aus RA. HR. Bukhari no.6306 (Shahih).",pts:10,diff:"mudah"},
+  {q:"'Sayyidul Istighfar' secara harfiah artinya...",opts:["Doa paling panjang","Permohonan ampun yang paling utama","Dzikir pagi hari","Doa sebelum tidur"],ans:1,exp:"Sayyid = pemimpin/yang paling utama. Sayyidul Istighfar = Permohonan ampun yang paling utama/terbaik.",pts:10,diff:"mudah"},
+  {q:"Hadits ke-15 tentang mengangkat tangan saat berdoa diriwayatkan dari?",opts:["Ibnu Umar","Abu Hurairah","Salman RA","Anas bin Malik"],ans:2,exp:"Hadits ke-15 dari Salman RA: 'Sesungguhnya Tuhanmu Maha Hidup lagi Maha Dermawan...' (HR. Abu Daud no.1488, Shahih).",pts:10,diff:"mudah"},
+  /* sedang */
+  {q:"Hadits ke-16 (mengusap wajah setelah berdoa) dinilai apa oleh Syaikh al-Albani?",opts:["Shahih","Hasan","Dhoif","Munkar"],ans:3,exp:"Hadits ke-16 dinilai MUNKAR oleh Syaikh al-Albani dalam Dhoif Sunan at-Tirmidzi hal.370.",pts:12,diff:"sedang"},
+  {q:"'Fuja'ati niqmatika' dalam doa perlindungan (Hadits ke-20) artinya...",opts:["Hilangnya nikmat Allah","Datangnya azab tiba-tiba","Berpindahnya keselamatan","Segala murka Allah"],ans:1,exp:"Fuja'ati niqmatika = 'datangnya azab-Mu yang tiba-tiba'. HR. Muslim no.2739 dari Ibnu Umar RA.",pts:12,diff:"sedang"},
+  {q:"Hadits ke-21 (doa bebas dari hutang) mengandung perlindungan dari 'ghalabatid dain' = ...",opts:["Kehilangan ilmu","Lilitan hutang","Kekuatan musuh","Cemoohan orang"],ans:1,exp:"Ghalabatid dain = 'lilitan hutang'. Hadits ke-21 dari Abdullah bin Amru RA. HR. an-Nasa'i.",pts:12,diff:"sedang"},
+  {q:"Nomor hadits berapakah yang membahas doa agar terhindar dari empat perkara buruk termasuk kebakhilan?",opts:["Hadits ke-19","Hadits ke-20","Hadits ke-21","Hadits ke-22"],ans:1,exp:"Hadits ke-20 adalah doa berlindung dari empat hal: kebakhilan, sifat pengecut, umur paling buruk, dan fitnah Dajjal. HR. Bukhari.",pts:12,diff:"sedang"},
+  /* sulit */
+  {q:"Hadits ke-14 (doa antara adzan & iqomah) diriwayatkan dalam kitab apa?",opts:["HR. Bukhari","HR. Muslim","HR. an-Nasa'i","HR. Abu Daud"],ans:2,exp:"Hadits ke-14 diriwayatkan dalam HR. an-Nasa'i, dan dishahihkan oleh Ibnu Hibban (no.1696).",pts:15,diff:"sulit"},
+  {q:"Sayyidul Istighfar nomor hadits berapa dalam urutan pelajaran?",opts:["Hadits 16","Hadits 17","Hadits 18","Hadits 19"],ans:2,exp:"Sayyidul Istighfar adalah Hadits ke-18 dari Syaddad bin Aus RA. HR. Bukhari no.6306.",pts:15,diff:"sulit"},
+  {q:"Lafaz lengkap awal Sayyidul Istighfar adalah...",opts:["Astaghfirullahal adzim","Allahumma anta Rabbi la ilaha illa anta","Subhanakallahumma","La ilaha illallah wahdahu"],ans:1,exp:"Sayyidul Istighfar dimulai: 'Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana abduka...'",pts:15,diff:"sulit"},
+  {q:"Doa yang disebut 'Sayyidul Istighfar' jika dibaca di pagi hari dengan penuh keyakinan lalu meninggal akan masuk...",opts:["Surga Firdaus","Surga langsung","Termasuk ahli surga hari itu","Mendapat syafaat"],ans:2,exp:"Sabda Nabi: 'Jika ia mengucapkannya di pagi hari dengan penuh keyakinan lalu meninggal hari itu, maka ia termasuk ahli surga.' HR. Bukhari.",pts:15,diff:"sulit"},
+];
+
+var BENAR_SALAH=[
+  {q:"Abu Hurairah RA wafat pada tahun 57 Hijriah menurut pendapat yang terkuat.",tf:true,exp:"BENAR! Abu Hurairah RA wafat tahun 57 H. Datang ke Madinah bulan Muharram tahun ke-7 H.",pts:8,diff:"mudah"},
+  {q:"Hadits ke-14 (doa antara adzan & iqomah) diriwayatkan oleh Salman RA.",tf:false,exp:"SALAH! Hadits ke-14 dari Anas RA. Salman RA meriwayatkan hadits ke-15.",pts:8,diff:"mudah"},
+  {q:"Ibnu Abbas pernah menjabat gubernur di kota Bashrah pada masa kekhalifahan Ali RA.",tf:true,exp:"BENAR! Ibnu Abbas RA pernah menjadi gubernur di Bashrah masa kekhalifahan Ali RA.",pts:8,diff:"mudah"},
+  {q:"Abu Sa'id Al-Khudri ikut berperang dalam perang Badar.",tf:false,exp:"SALAH! Abu Sa'id Al-Khudri tidak berperang di Badar karena usianya masih 13 tahun.",pts:8,diff:"mudah"},
+  {q:"Nu'man bin Basyir meninggal pada tahun 64 H.",tf:true,exp:"BENAR! Nu'man bin Basyir Al-Anshari Radhiyallahu anhuma meninggal tahun 64 H.",pts:8,diff:"mudah"},
+  {q:"Hadits ke-16 tentang mengusap wajah setelah berdoa berstatus Shahih.",tf:false,exp:"SALAH! Hadits ke-16 berstatus Munkar/Dhoif menurut Syaikh al-Albani.",pts:8,diff:"sedang"},
+  {q:"Sayyidul Istighfar boleh dibaca kapan saja, tidak hanya pagi dan petang.",tf:false,exp:"SALAH! Keutamaan khusus Sayyidul Istighfar disebutkan untuk waktu pagi dan petang.",pts:8,diff:"sedang"},
+  {q:"Anas bin Malik adalah sahabat yang paling lama mendampingi Rasulullah SAW sebagai pelayan.",tf:true,exp:"BENAR! Anas bin Malik mendampingi Rasulullah selama 10 tahun penuh.",pts:8,diff:"sedang"},
+  {q:"Doa antara adzan dan iqomah adalah doa yang mustajab (tidak ditolak).",tf:true,exp:"BENAR! Hadits ke-14 menyebutkan doa antara adzan dan iqomah tidak akan ditolak. HR. an-Nasa'i.",pts:8,diff:"mudah"},
+  {q:"Ibnu Abbas lahir 3 tahun setelah hijrah Nabi ke Madinah.",tf:false,exp:"SALAH! Ibnu Abbas lahir 3 tahun SEBELUM hijrah (di Makkah), bukan setelah.",pts:8,diff:"sedang"},
+  {q:"Abu Hurairah RA adalah sahabat yang paling banyak meriwayatkan hadits, mengalahkan Aisyah RA.",tf:true,exp:"BENAR! Abu Hurairah RA meriwayatkan 5.300+ hadits, lebih banyak dari Aisyah RA.",pts:8,diff:"mudah"},
+  {q:"Nu'man bin Basyir adalah anak dari sahabat Badar.",tf:true,exp:"BENAR! Ayahnya, Basyir bin Sa'd Al-Anshari, adalah sahabat yang ikut perang Badar.",pts:8,diff:"sulit"},
+];
+
+var SIAPA_AKU=[
+  {q:"Siapakah aku?",hints:["Aku wafat tahun 57 H","Aku punya seekor kucing kecil","Aku tinggal di Shuffah Madinah","Aku meriwayatkan lebih dari 5.300 hadits"],ans:"ABU HURAIRAH",exp:"Abu Hurairah RA — sahabat paling banyak meriwayatkan hadits. Namanya dari kucing kecil yang dibawanya.",pts:15,diff:"mudah"},
+  {q:"Siapakah aku?",hints:["Aku lahir di Makkah 3 tahun sebelum hijrah","Ayahku adalah Abbas, paman Rasulullah","Aku pernah jadi gubernur Bashrah","Aku dijuluki 'ulama umat ini'"],ans:"IBNU ABBAS",exp:"Ibnu Abbas RA — termasuk Al-'Abadillah. Dijuluki 'ulama umat ini' dan Turjumanul Qur'an.",pts:15,diff:"mudah"},
+  {q:"Siapakah aku?",hints:["Aku berkhidmat kepada Rasulullah sejak usia 10 tahun","Ibuku bernama Ummu Sulaiman","Aku tidak berperang di Badar karena terlalu muda","Aku meriwayatkan 2.286 hadits"],ans:"ANAS BIN MALIK",exp:"Anas bin Malik RA — pelayan Rasulullah yang terpercaya, urutan ke-3 terbanyak meriwayatkan hadits.",pts:15,diff:"mudah"},
+  {q:"Siapakah aku?",hints:["Aku adalah bayi pertama dari kaum Anshar pasca hijrah","Lahir bulan Jumadil Awal tahun ke-2 H","Ayahku Basyir bin Sa'd berperang di Badar","Aku pernah jadi gubernur Kufah"],ans:"NUMAN BIN BASYIR",exp:"Nu'man bin Basyir Al-Anshari RA — bayi pertama dari Anshar. Dijuluki 'al-amir al-alim'.",pts:15,diff:"sedang"},
+  {q:"Siapakah aku?",hints:["Aku adalah sahabat ke-7 paling banyak meriwayatkan hadits","Nama lengkapku Sa'ad bin Malik bin Sinan","Aku tidak ikut Badar karena terlalu muda (13 tahun)","Aku ikut 12 peperangan bersama Rasulullah"],ans:"ABU SAID AL-KHUDRI",exp:"Abu Sa'id Al-Khudri RA — meriwayatkan 1.170 hadits, urutan ke-7.",pts:15,diff:"sedang"},
+  {q:"Siapakah aku?",hints:["Aku adalah putra dari paman Rasulullah","Aku dan tiga Abdullah lainnya disebut Al-Abadillah","Aku wafat di Thaif tahun 68 H","Nabi SAW mendoakanku agar alim dalam agama"],ans:"IBNU ABBAS",exp:"Ibnu Abbas RA — Nabi SAW berdoa: 'Ya Allah, jadikanlah ia alim dalam agama dan ajarkan ia tafsir.'",pts:18,diff:"sulit"},
+  {q:"Siapakah aku?",hints:["Aku adalah sahabat Persia pertama masuk Islam","Rasulullah menyebutku sebagai bagian dari keluarganya","Aku meriwayatkan hadits tentang mengangkat tangan saat berdoa","Aku dimakamkan di Madain"],ans:"SALMAN AL-FARISI",exp:"Salman Al-Farisi RA — sahabat Persia. Meriwayatkan hadits ke-15 tentang mengangkat tangan berdoa.",pts:18,diff:"sulit"},
+];
+
+var ISI_KATA=[
+  {q:"'Doa antara adzan dan ________ itu tidak akan ditolak.' (HR. an-Nasa'i, Hadits ke-14)",ans:"IQOMAH",hint:"Petunjuk: I _ _ _ _ _ H",exp:"IQOMAH. Doa antara adzan dan iqomah adalah waktu mustajab.",pts:12,diff:"mudah"},
+  {q:"Permohonan ampun yang paling utama disebut ________ Al-Istighfar. (HR. Bukhari, Hadits ke-18)",ans:"SAYYIDUL",hint:"Petunjuk: S _ _ _ _ _ _ L",exp:"SAYYIDUL. Sayyid = pemimpin/yang paling utama.",pts:12,diff:"mudah"},
+  {q:"Ibnu Abbas merupakan sahabat ________ yang paling banyak meriwayatkan hadits sesudah Aisyah.",ans:"KELIMA",hint:"Petunjuk: K _ _ _ _ A",exp:"KELIMA. Ibnu Abbas meriwayatkan ~1.660 hadits, urutan kelima terbanyak.",pts:12,diff:"mudah"},
+  {q:"Abu Hurairah dalam masa jahiliyyah bernama ________ Syams.",ans:"ABDU",hint:"Petunjuk: A _ _ U",exp:"ABDU. Nama jahiliyyah Abu Hurairah adalah Abdu Syams.",pts:12,diff:"mudah"},
+  {q:"Anas bin Malik mendapat julukan 'Khadimur Rasul' yang artinya ________ Rasulullah.",ans:"PELAYAN",hint:"Petunjuk: P _ _ _ _ _ N",exp:"PELAYAN. Khadim = pelayan. Anas bin Malik adalah pelayan Rasulullah SAW.",pts:12,diff:"mudah"},
+  {q:"Nu'man bin Basyir Al-Anshari mendapat julukan 'al-amir al-alim' dari Imam ________ Dzahabi.",ans:"ADZ",hint:"Petunjuk: A _ Z",exp:"ADZ (Adz-Dzahabi). Imam adz-Dzahabi menjuluki Nu'man 'al-amir al-alim' = pemimpin yang berilmu.",pts:14,diff:"sedang"},
+  {q:"Ibnu Abbas dijuluki 'Turjumanul Qur'an' dan juga '________ Ummah' = ulama umat ini.",ans:"HABRUL",hint:"Petunjuk: H _ _ _ _ L",exp:"HABRUL. Habrul Ummah = ulama besar umat ini. Gelar kehormatan untuk Ibnu Abbas RA.",pts:14,diff:"sedang"},
+  {q:"Sayyidul Istighfar dimulai dengan 'Allahumma anta Rabbi la ilaha illa anta, ________ ni...'",ans:"KHALAQTA",hint:"Petunjuk: K _ _ _ _ _ _ A",exp:"KHALAQTANI = Engkau telah menciptakanku. 'Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana abduka...'",pts:15,diff:"sulit"},
+];
+
+/* TANTANGAN CEPAT — soal kilat 10 detik */
+var CEPAT_Q=[
+  {q:"Berapa HP awal tiap tim dalam game ini?",opts:["5","7","10","3"],ans:1,exp:"HP awal = 7. Jaga HP-mu agar tidak kehabisan!",pts:18,diff:"mudah"},
+  {q:"Abu Hurairah meriwayatkan berapa hadits lebih?",opts:["3.000","4.000","5.000","6.000"],ans:2,exp:"Abu Hurairah meriwayatkan lebih dari 5.300 hadits.",pts:18,diff:"mudah"},
+  {q:"Siapa sahabat ke-3 paling banyak meriwayatkan hadits?",opts:["Ibnu Abbas","Anas bin Malik","Ibnu Umar","Aisyah"],ans:1,exp:"Anas bin Malik RA urutan ke-3 dengan 2.286 hadits.",pts:18,diff:"sedang"},
+  {q:"Hadits ke-18 (Sayyidul Istighfar) ada dalam kitab hadits apa?",opts:["Muslim","Bukhari","Abu Daud","Tirmidzi"],ans:1,exp:"Sayyidul Istighfar ada dalam HR. Bukhari no.6306.",pts:18,diff:"sedang"},
+  {q:"Anas bin Malik wafat di kota...",opts:["Madinah","Makkah","Bashrah","Kufah"],ans:2,exp:"Anas bin Malik wafat di Bashrah tahun 93 H.",pts:18,diff:"sedang"},
+  {q:"Doa antara adzan dan iqomah ada dalam hadits nomor...",opts:["12","13","14","15"],ans:2,exp:"Hadits ke-14 dari Anas RA tentang doa antara adzan dan iqomah.",pts:18,diff:"mudah"},
+  {q:"Ibnu Abbas lahir di kota...",opts:["Madinah","Makkah","Thaif","Syam"],ans:1,exp:"Ibnu Abbas lahir di Makkah, 3 tahun sebelum hijrah.",pts:18,diff:"mudah"},
+  {q:"Al-'Abadillah terdiri dari berapa sahabat?",opts:["3","4","5","6"],ans:1,exp:"Al-'Abadillah terdiri dari 4 sahabat bernama Abdullah: Ibnu Abbas, Ibnu Umar, Ibnu Zubair, Ibnu Amr.",pts:18,diff:"sedang"},
+  {q:"Satu combo streak berapa jawaban benar berturut?",opts:["2","3","4","5"],ans:1,exp:"Combo streak = 3 jawaban benar berturut-turut = bonus poin!",pts:18,diff:"mudah"},
+  {q:"Nu'man bin Basyir wafat tahun berapa H?",opts:["57 H","60 H","64 H","70 H"],ans:2,exp:"Nu'man bin Basyir wafat tahun 64 H.",pts:18,diff:"sedang"},
+];
+
+/* ============================================================
+   GAME MODES & STATE
+   ============================================================ */
+var MODES={
+  normal:{rounds:7,qPerRound:2,timerNormal:25,timerSiapa:35,timerCepat:10,hp:7,goldenRound:4},
+  marathon:{rounds:10,qPerRound:3,timerNormal:25,timerSiapa:35,timerCepat:10,hp:7,goldenRound:5},
+  blitz:{rounds:5,qPerRound:2,timerNormal:15,timerSiapa:20,timerCepat:8,hp:5,goldenRound:3},
+};
+var selectedMode='normal';
+function selectMode(mode,el){
+  selectedMode=mode;
+  document.querySelectorAll('.mode-btn').forEach(function(b){b.classList.remove('selected');});
+  el.classList.add('selected');
+}
+
+var state={
+  names:["Tim 1","Tim 2"],scores:[0,0],hp:[7,7],turn:0,round:1,qInRound:0,
+  powers:[
+    {joker:1,double:1,freeze:1,steal:1,shield:1,hint:1},
+    {joker:1,double:1,freeze:1,steal:1,shield:1,hint:1}
+  ],
+  activeDouble:false,activeSteal:false,activeShield:false,activeHint:false,
+  streak:[0,0],         /* combo streak per tim */
+  totalCorrect:[0,0],
+  usedBiografi:[],usedHadits:[],usedBS:[],usedSiapa:[],usedIsi:[],usedCepat:[],
+  totalQ:0,mode:'normal',cfg:MODES.normal,
+};
+var MAX_ROUNDS=7,Q_PER_ROUND=2;
+var qTimer=null,qTimeLeft=0,qTimerMax=25;
+var currentQ=null,isFrozen=false,qAnswered=false;
+
+function startGame(){
+  var cfg=MODES[selectedMode];
+  state={
+    names:[document.getElementById('t1name').value||'Tim 1',document.getElementById('t2name').value||'Tim 2'],
+    scores:[0,0],hp:[cfg.hp,cfg.hp],turn:0,round:1,qInRound:0,
+    powers:[
+      {joker:1,double:1,freeze:1,steal:1,shield:1,hint:1},
+      {joker:1,double:1,freeze:1,steal:1,shield:1,hint:1}
+    ],
+    activeDouble:false,activeSteal:false,activeShield:false,activeHint:false,
+    streak:[0,0],totalCorrect:[0,0],
+    usedBiografi:[],usedHadits:[],usedBS:[],usedSiapa:[],usedIsi:[],usedCepat:[],
+    totalQ:0,mode:selectedMode,cfg:cfg,
+  };
+  MAX_ROUNDS=cfg.rounds;Q_PER_ROUND=cfg.qPerRound;
+  showScreen('wheelScreen');refreshLabels();updateUI();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+function refreshLabels(){
+  document.getElementById('sname0').textContent=state.names[0].toUpperCase();
+  document.getElementById('sname1').textContent=state.names[1].toUpperCase();
+  document.getElementById('pcLabel0').textContent='🃏 '+state.names[0].toUpperCase();
+  document.getElementById('pcLabel1').textContent='🃏 '+state.names[1].toUpperCase();
+}
+
+function updateUI(){
+  for(var i=0;i<2;i++){
+    document.getElementById('sval'+i).textContent=state.scores[i];
+    var hp=Math.max(0,state.hp[i]),maxHp=state.cfg.hp;
+    document.getElementById('hp'+i).style.width=(hp/maxHp*100)+'%';
+    var ht='';for(var h=0;h<hp;h++)ht+='❤️';for(var h=hp;h<maxHp;h++)ht+='🖤';
+    document.getElementById('hptext'+i).textContent=ht;
+    if(state.turn===i)document.getElementById('sc'+i).classList.add('active');
+    else document.getElementById('sc'+i).classList.remove('active');
+    /* streak badge */
+    var sb=document.getElementById('streak'+i);
+    if(state.streak[i]>=2){sb.textContent='🔥 STREAK '+state.streak[i]+'x';sb.classList.add('show');}
+    else{sb.textContent='';sb.classList.remove('show');}
+  }
+  document.getElementById('roundDisplay').textContent=state.round+'/'+MAX_ROUNDS;
+  document.getElementById('qCountDisplay').textContent='Soal '+(state.qInRound+1)+'/'+Q_PER_ROUND;
+  var tn=document.getElementById('turnName');
+  tn.textContent=state.names[state.turn].toUpperCase();
+  tn.style.color=state.turn===0?'var(--red2)':'var(--blue2)';
+  /* Golden round */
+  var grnd=Math.ceil(MAX_ROUNDS/2);
+  var gb=document.getElementById('goldenRoundBadge');
+  gb.style.display=(state.round===grnd)?'block':'none';
+  document.getElementById('turnSubtext').textContent=
+    state.activeDouble?'⚡ DOUBLE aktif!':
+    state.activeSteal?'🎯 STEAL aktif!':
+    state.activeShield?'🛡️ TAMENG aktif!':
+    (state.round===grnd?'★ RONDE EMAS — Poin ×1.5!':'');
+  updatePowerCards();
+}
+
+function updatePowerCards(){
+  var modalOpen=document.getElementById('qModal').classList.contains('show');
+  for(var i=0;i<2;i++){
+    var pw=state.powers[i],mine=(state.turn===i);
+    var rules={
+      joker:  mine&&!modalOpen&&pw.joker>0,
+      double: mine&&!modalOpen&&pw.double>0&&!state.activeDouble,
+      freeze: mine&&modalOpen&&pw.freeze>0&&!isFrozen&&!qAnswered,
+      steal:  mine&&!modalOpen&&pw.steal>0&&!state.activeSteal,
+      shield: mine&&!modalOpen&&pw.shield>0&&!state.activeShield,
+      hint:   mine&&modalOpen&&pw.hint>0&&!qAnswered&&(currentQ&&currentQ.type==='mc'),
+    };
+    var pnames=['joker','double','freeze','steal','shield','hint'];
+    for(var j=0;j<pnames.length;j++){
+      var el=document.getElementById(pnames[j]+i);if(!el)continue;
+      var cnt=pw[pnames[j]];
+      if(cnt<=0){el.classList.add('used');el.style.pointerEvents='none';el.style.opacity='';}
+      else if(rules[pnames[j]]){el.classList.remove('used');el.style.pointerEvents='auto';el.style.opacity='1';}
+      else{el.classList.remove('used');el.style.pointerEvents='none';el.style.opacity=(mine?'.38':'.16');}
+    }
+  }
+}
+
+/* ============================================================
+   POWER CARD LOGIC
+   ============================================================ */
+function usePower(team,type){
+  if(state.turn!==team){showToast('Bukan giliran '+state.names[team]+'!','#FF9800');return;}
+  var pw=state.powers[team];
+  if(pw[type]<=0){showToast('Power Card sudah habis!','#FF4444');return;}
+  var mo=document.getElementById('qModal').classList.contains('show');
+  if(type==='joker'){
+    if(mo){showToast('Joker hanya sebelum roda diputar!','#FF9800');return;}
+    pw.joker--;showToast('🃏 JOKER! Giliran dilewati!','#FFD700');advanceTurn();return;
+  }
+  if(type==='double'){
+    if(mo){showToast('Double hanya sebelum roda diputar!','#FF9800');return;}
+    if(state.activeDouble){showToast('Double sudah aktif!','#FF9800');return;}
+    pw.double--;state.activeDouble=true;
+    document.getElementById('double'+team).classList.add('power-active');
+    showToast('⚡ DOUBLE POIN aktif! Poin soal berikutnya ×2!','#00E676');updatePowerCards();return;
+  }
+  if(type==='freeze'){
+    if(!mo){showToast('Freeze hanya saat soal tampil!','#FF9800');return;}
+    if(isFrozen){showToast('Timer sudah dibekukan!','#FF9800');return;}
+    if(qAnswered){showToast('Soal sudah dijawab!','#FF9800');return;}
+    pw.freeze--;isFrozen=true;
+    document.getElementById('freezeBar').classList.add('show');
+    document.getElementById('qTimerFill').style.transition='none';
+    document.getElementById('qTimerFill').style.background='linear-gradient(90deg,#40C4FF,#80D8FF)';
+    document.getElementById('qTimerNum').style.color='#40C4FF';
+    document.getElementById('qTimerNum').style.animation='none';
+    showToast('❄️ FREEZE! Timer berhenti!','#40C4FF');updatePowerCards();return;
+  }
+  if(type==='steal'){
+    if(mo){showToast('Steal hanya sebelum roda diputar!','#FF9800');return;}
+    if(state.activeSteal){showToast('Steal sudah aktif!','#FF9800');return;}
+    pw.steal--;state.activeSteal=true;
+    document.getElementById('steal'+team).classList.add('power-active');
+    showToast('🎯 STEAL aktif! Jika menang, poin masuk ke timmu!','#EA80FC');updatePowerCards();return;
+  }
+  if(type==='shield'){
+    if(mo){showToast('Tameng hanya sebelum roda diputar!','#FF9800');return;}
+    if(state.activeShield){showToast('Tameng sudah aktif!','#FF9800');return;}
+    pw.shield--;state.activeShield=true;
+    document.getElementById('shield'+team).classList.add('power-active');
+    showToast('🛡️ TAMENG aktif! HP terlindungi jika salah!','#FFD740');updateUI();return;
+  }
+  if(type==='hint'){
+    if(!mo){showToast('Petunjuk hanya saat soal tampil!','#FF9800');return;}
+    if(qAnswered){showToast('Soal sudah dijawab!','#FF9800');return;}
+    if(!currentQ||currentQ.type!=='mc'){showToast('Petunjuk hanya untuk Pilihan Ganda!','#FF9800');return;}
+    pw.hint--;applyHint();showToast('💡 PETUNJUK aktif! 2 jawaban salah dieliminasi!','#FF6D00');updatePowerCards();return;
+  }
+}
+
+function applyHint(){
+  /* Eliminasi 2 opsi salah secara acak */
+  var opts=document.querySelectorAll('.q-option');
+  var wrongIdx=[];
+  opts.forEach(function(b,i){if(i!==currentQ.ans&&!b.disabled)wrongIdx.push(i);});
+  wrongIdx.sort(function(){return Math.random()-.5;});
+  var toElim=wrongIdx.slice(0,2);
+  opts.forEach(function(b,i){
+    if(toElim.indexOf(i)!==-1){b.disabled=true;b.style.opacity='.25';b.style.textDecoration='line-through';}
+  });
+}
+
+/* ============================================================
+   OPEN QUESTION
+   ============================================================ */
+function openQuestion(segIdx){
+  var seg=SEGMENTS[segIdx],q=null,type='mc';
+  if(seg.label==='BONUS!'){
+    state.activeDouble=true;
+    var r=Math.random();
+    if(r<.33){q=getRandom(SIAPA_AKU,'usedSiapa');type='siapa';}
+    else if(r<.66){q=getRandom(ISI_KATA,'usedIsi');type='fill';}
+    else{q=getRandom(BIOGRAFI_Q,'usedBiografi');type='mc';}
+  } else if(seg.label==='BIOGRAFI'){q=getRandom(BIOGRAFI_Q,'usedBiografi');type='mc';}
+  else if(seg.label==='HADITS'){q=getRandom(HADITS_Q,'usedHadits');type='mc';}
+  else if(seg.label==='BENAR/SALAH'){q=getRandom(BENAR_SALAH,'usedBS');type='tf';}
+  else if(seg.label==='SIAPA AKU?'){q=getRandom(SIAPA_AKU,'usedSiapa');type='siapa';}
+  else if(seg.label==='ISI KATA!'){q=getRandom(ISI_KATA,'usedIsi');type='fill';}
+  else if(seg.label==='2× POIN'){state.activeDouble=true;q=getRandom(HADITS_Q,'usedHadits');type='mc';}
+  else if(seg.label==='CEPAT!'){q=getRandom(CEPAT_Q,'usedCepat');type='cepat';}
+  if(!q){q=getRandom(BIOGRAFI_Q,'usedBiografi');type='mc';}
+  currentQ=Object.assign({},q,{type:type});
+  renderQuestion(currentQ,seg);
+}
+function getRandom(arr,key){
+  var avail=[];for(var i=0;i<arr.length;i++)if(state[key].indexOf(i)===-1)avail.push(i);
+  if(!avail.length){state[key]=[];avail=arr.map(function(_,i){return i;});}
+  var pick=avail[Math.floor(Math.random()*avail.length)];
+  state[key].push(pick);return arr[pick];
+}
+
+/* ============================================================
+   RENDER QUESTION
+   ============================================================ */
+function renderQuestion(q,seg){
+  qAnswered=false;isFrozen=false;
+  /* Poin: golden round × 1.5, double × 2 */
+  var grnd=Math.ceil(MAX_ROUNDS/2);
+  var isGolden=(state.round===grnd);
+  var basePts=q.pts;
+  var finalPts=basePts;
+  if(isGolden)finalPts=Math.round(finalPts*1.5);
+  if(state.activeDouble)finalPts=finalPts*2;
+  /* Simpan finalPts di soal saat ini */
+  currentQ._finalPts=finalPts;
+  currentQ._basePts=basePts;
+
+  var badges={mc:'🎯 PILIHAN GANDA',tf:'✅ BENAR / SALAH',siapa:'🤔 SIAPA AKU?',fill:'✏️ ISI KATA!',cepat:'⚡ CEPAT!'};
+  var diffClr={mudah:'rgba(0,200,83,.15)',sedang:'rgba(255,165,0,.15)',sulit:'rgba(255,60,60,.15)'};
+  var diffBrd={mudah:'rgba(0,200,83,.4)',sedang:'rgba(255,165,0,.4)',sulit:'rgba(255,60,60,.4)'};
+  var diffTxt={mudah:'#00C853',sedang:'#FFA500',sulit:'#FF5252'};
+  var diff=q.diff||'mudah';
+  document.getElementById('qTypeBadge').textContent=badges[q.type]||'🎯 PILIHAN GANDA';
+  document.getElementById('qTypeBadge').style.color=seg?seg.accent:'var(--gold)';
+  document.getElementById('qCatText').textContent=seg?seg.label:'';
+  var db=document.getElementById('qDiffBadge');
+  db.textContent=diff.toUpperCase();db.style.background=diffClr[diff];db.style.color=diffTxt[diff];db.style.border='1px solid '+diffBrd[diff];
+  document.getElementById('qText').textContent=q.q||'';
+  var pLabel='💎 '+finalPts+' PTS';
+  if(isGolden)pLabel+=' (★×1.5!)';
+  if(state.activeDouble)pLabel+=' (⚡×2!)';
+  document.getElementById('qPtsLabel').textContent=pLabel;
+  document.getElementById('qExplanation').style.display='none';
+  document.getElementById('qNextWrap').style.display='none';
+  document.getElementById('freezeBar').classList.remove('show');
+  document.getElementById('shieldIndicator').classList.toggle('show',state.activeShield);
+
+  var apb=document.getElementById('activePowerBar'),items=[];
+  if(state.activeDouble)items.push('⚡ DOUBLE POIN');
+  if(state.activeSteal)items.push('🎯 STEAL aktif');
+  if(isGolden)items.push('★ RONDE EMAS ×1.5');
+  if(items.length){apb.textContent=items.join('  •  ');apb.style.cssText='display:block;background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.4);color:#00E676;border-radius:9px;padding:6px 12px;margin-bottom:9px;font-size:11px;font-weight:700;text-align:center;font-family:Cinzel,serif;letter-spacing:.5px;';}
+  else{apb.style.display='none';}
+
+  var optDiv=document.getElementById('qOptions'),fillWrap=document.getElementById('fillWrap'),hintDiv=document.getElementById('siapaHints');
+  optDiv.innerHTML='';fillWrap.style.display='none';hintDiv.style.display='none';
+  optDiv.className='q-options';
+
+  if(q.type==='mc'||q.type==='cepat'){
+    q.opts.forEach(function(opt,i){
+      var b=document.createElement('button');b.className='q-option';
+      b.innerHTML='<span class="q-opt-key">'+String.fromCharCode(65+i)+'</span><span>'+opt+'</span>';
+      b.addEventListener('click',(function(idx){return function(){if(!qAnswered)answerMC(idx,q.ans,q);};})(i));
+      optDiv.appendChild(b);
+    });
+  } else if(q.type==='tf'){
+    optDiv.className='q-options tf-grid';
+    [['✅ BENAR',true],['❌ SALAH',false]].forEach(function(pair){
+      var b=document.createElement('button');b.className='q-option';
+      b.innerHTML='<span style="font-size:20px;">'+(pair[1]?'✅':'❌')+'</span><span style="font-size:15px;">'+pair[0]+'</span>';
+      b.style.justifyContent='center';
+      b.addEventListener('click',(function(v){return function(){if(!qAnswered)answerTF(v,q.tf,q);};})(pair[1]));
+      optDiv.appendChild(b);
+    });
+  } else if(q.type==='siapa'){
+    hintDiv.style.display='flex';hintDiv.innerHTML='';
+    q.hints.forEach(function(hint,i){
+      var sp=document.createElement('span');sp.className='hint-pill';sp.textContent='Petunjuk '+(i+1);
+      sp.addEventListener('click',(function(el,h){return function(){el.textContent=h;el.classList.add('revealed');};})(sp,hint));
+      hintDiv.appendChild(sp);
+    });
+    var choices=genSiapaChoices(q.ans);
+    choices.forEach(function(name){
+      var b=document.createElement('button');b.className='q-option';
+      b.innerHTML='<span class="q-opt-key">👤</span><span>'+name+'</span>';
+      b.addEventListener('click',(function(n){return function(){if(!qAnswered)answerSiapa(n,q.ans,q);};})(name));
+      optDiv.appendChild(b);
+    });
+  } else if(q.type==='fill'){
+    fillWrap.style.display='block';
+    var inp=document.getElementById('fillInput');
+    inp.value='';inp.disabled=false;inp.style.borderColor='rgba(255,215,0,.3)';inp.style.background='rgba(255,255,255,.1)';
+    inp.placeholder=q.hint||'Ketik jawaban...';
+    setTimeout(function(){inp.focus();},300);
+  }
+
+  document.getElementById('qModal').classList.add('show');
+  var timerSecs=q.type==='siapa'?state.cfg.timerSiapa:q.type==='cepat'?state.cfg.timerCepat:state.cfg.timerNormal;
+  startTimer(timerSecs);
+  updatePowerCards();
+}
+
+var SIAPA_NAMES=["ABU HURAIRAH","IBNU ABBAS","ANAS BIN MALIK","NUMAN BIN BASYIR","ABU SAID AL-KHUDRI","ABDULLAH BIN UMAR","SALMAN AL-FARISI","IBNU MASUD"];
+function genSiapaChoices(correct){
+  var others=SIAPA_NAMES.filter(function(n){return n!==correct;}).sort(function(){return Math.random()-.5;}).slice(0,3);
+  return others.concat([correct]).sort(function(){return Math.random()-.5;});
+}
+
+/* ============================================================
+   TIMER
+   ============================================================ */
+function startTimer(secs){
+  clearInterval(qTimer);qTimerMax=secs;qTimeLeft=secs;isFrozen=false;
+  updateTimerDisplay();
+  qTimer=setInterval(function(){
+    if(isFrozen)return;
+    qTimeLeft--;updateTimerDisplay();
+    if(qTimeLeft<=0){clearInterval(qTimer);onTimeout();}
+  },1000);
+}
+function updateTimerDisplay(){
+  var pct=qTimerMax>0?qTimeLeft/qTimerMax:0,urgent=(qTimeLeft<=5&&!isFrozen);
+  document.getElementById('qTimerNum').textContent=qTimeLeft;
+  if(!isFrozen){
+    document.getElementById('qTimerFill').style.transition='width 1s linear,background .3s';
+    document.getElementById('qTimerFill').style.width=(pct*100)+'%';
+    document.getElementById('qTimerFill').style.background=urgent?'linear-gradient(90deg,#ff2222,#ff6666)':pct>.5?'linear-gradient(90deg,#00C853,#69F0AE)':'linear-gradient(90deg,#ff9800,#ffcc02)';
+    document.getElementById('qTimerNum').style.color=urgent?'#ff4444':'var(--gold)';
+    document.getElementById('qTimerNum').style.animation=urgent?'pulse .5s infinite':'none';
+  }
+}
+function onTimeout(){
+  if(qAnswered)return;qAnswered=true;
+  document.querySelectorAll('.q-option').forEach(function(b){b.disabled=true;});
+  document.getElementById('fillInput').disabled=true;
+  if(!state.activeShield)state.hp[state.turn]=Math.max(0,state.hp[state.turn]-1);
+  state.streak[state.turn]=0;  /* reset streak on timeout */
+  showResult(false,currentQ,0,true);
+}
+
+/* ============================================================
+   ANSWER HANDLERS
+   ============================================================ */
+function answerMC(picked,correct,q){
+  if(qAnswered)return;qAnswered=true;clearInterval(qTimer);
+  var ok=(picked===correct);
+  document.querySelectorAll('.q-option').forEach(function(b,i){
+    b.disabled=true;
+    if(i===correct)b.classList.add('correct');
+    else if(i===picked&&!ok)b.classList.add('wrong');
+  });
+  showResult(ok,q,q._finalPts,false);
+}
+function answerTF(picked,correct,q){
+  if(qAnswered)return;qAnswered=true;clearInterval(qTimer);
+  var ok=(picked===correct);
+  document.querySelectorAll('.q-option').forEach(function(b,i){
+    b.disabled=true;
+    var iscorr=(i===0&&correct===true)||(i===1&&correct===false);
+    var ispick=(i===0&&picked===true)||(i===1&&picked===false);
+    if(iscorr)b.classList.add('correct');else if(ispick&&!ok)b.classList.add('wrong');
+  });
+  showResult(ok,q,q._finalPts,false);
+}
+function answerSiapa(picked,correct,q){
+  if(qAnswered)return;qAnswered=true;clearInterval(qTimer);
+  var ok=(picked===correct);
+  document.querySelectorAll('.q-option').forEach(function(b){
+    b.disabled=true;
+    var n=b.querySelector('span:last-child').textContent;
+    if(n===correct)b.classList.add('correct');else if(n===picked&&!ok)b.classList.add('wrong');
+  });
+  showResult(ok,q,q._finalPts,false);
+}
+function submitFill(){
+  if(qAnswered)return;qAnswered=true;clearInterval(qTimer);
+  var inp=document.getElementById('fillInput');inp.disabled=true;
+  var val=inp.value.trim().toUpperCase(),ans=currentQ.ans;
+  var ok=(val===ans)||(val.length>=3&&ans.startsWith(val));
+  inp.style.borderColor=ok?'#00C853':'#FF4444';
+  inp.style.background=ok?'rgba(0,200,83,.15)':'rgba(255,60,60,.15)';
+  showResult(ok,currentQ,currentQ._finalPts,false);
+}
+
+/* ============================================================
+   SHOW RESULT  — with combo streak & golden bonus
+   ============================================================ */
+function showResult(ok,q,earnedPts,isTimeout){
+  var t=state.turn;
+  if(ok){
+    state.scores[t]+=earnedPts;
+    state.totalCorrect[t]++;
+    state.streak[t]++;
+    /* COMBO BONUS */
+    if(state.streak[t]>=3){
+      var bonusMap={3:15,4:20,5:30};
+      var bonus=bonusMap[Math.min(state.streak[t],5)]||30;
+      state.scores[t]+=bonus;
+      showCombo(state.streak[t],bonus);
+    }
+    spawnParticles(35);
+    showToast('🎉 +'+earnedPts+' poin untuk '+state.names[t]+'!','#00E676');
+  } else {
+    state.streak[t]=0;
+    if(!isTimeout&&!state.activeShield)state.hp[t]=Math.max(0,state.hp[t]-1);
+    else if(state.activeShield&&!isTimeout){showToast('🛡️ TAMENG melindungi HP!','#FFD740');}
+    var msg=isTimeout?'⏰ Waktu habis! '+(state.activeShield?'(HP terlindungi)':state.names[t]+' -1 HP'):'😔 Salah! '+(state.activeShield?state.names[t]+' HP terlindungi!':state.names[t]+' -1 HP');
+    showToast(msg,isTimeout?'#FF9800':'#FF4444');
+  }
+  state.totalQ++;
+  state.activeDouble=false;state.activeSteal=false;state.activeShield=false;state.activeHint=false;
+  ['double0','double1','steal0','steal1','shield0','shield1'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('power-active');});
+
+  var expDiv=document.getElementById('qExplanation');
+  expDiv.className='q-explanation '+(isTimeout?'timeout-exp':ok?'correct-exp':'wrong-exp');
+  expDiv.style.display='block';
+  var head=isTimeout?'⏰ Waktu Habis!':ok?'🎉 Benar!':'😔 Kurang Tepat!';
+  var extra='';
+  if(q.type==='tf'&&!ok&&!isTimeout)extra='<div style="margin-top:4px;font-size:12px;opacity:.85;">Jawaban benar: <b>'+(q.tf?'BENAR':'SALAH')+'</b></div>';
+  expDiv.innerHTML='<div class="exp-head">'+head+'</div><div>'+(q.exp||'')+'</div>'+extra;
+  document.getElementById('qNextWrap').style.display='block';
+  document.getElementById('freezeBar').classList.remove('show');
+  document.getElementById('activePowerBar').style.display='none';
+  document.getElementById('shieldIndicator').classList.remove('show');
+  isFrozen=false;updateUI();
+}
+
+function showCombo(streak,bonus){
+  var cd=document.getElementById('comboDisplay');
+  var icons={3:'🔥',4:'🔥🔥',5:'🔥🔥🔥'};
+  document.getElementById('comboText').textContent=(icons[Math.min(streak,5)]||'🔥')+' COMBO ×'+streak+'!';
+  document.getElementById('comboSub').textContent='+'+bonus+' Poin Bonus!';
+  cd.classList.add('show');
+  setTimeout(function(){cd.classList.remove('show');},1000);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function nextStep(){
+  clearInterval(qTimer);
+  document.getElementById('qModal').classList.remove('show');
+  isFrozen=false;qAnswered=false;state.qInRound++;
+  if(state.hp[0]<=0||state.hp[1]<=0){endGame();return;}
+  if(state.qInRound>=Q_PER_ROUND){
+    if(state.round>=MAX_ROUNDS){endGame();return;}
+    showRoundEnd();
+  } else {advanceTurn();}
+}
+function advanceTurn(){
+  state.turn=1-state.turn;updateUI();
+  document.getElementById('spinBtn').disabled=false;
+  document.getElementById('spinResult').innerHTML='<div style="font-size:12px;opacity:.5;font-style:italic;">← Putar roda untuk menjawab!</div>';
+}
+
+/* ============================================================
+   ROUND END — with halftime show at golden round
+   ============================================================ */
+function showRoundEnd(){
+  var lead=state.scores[0]>state.scores[1]?0:state.scores[1]>state.scores[0]?1:-1;
+  var tc=['#FF5252','#42A5F5'];
+  var grnd=Math.ceil(MAX_ROUNDS/2);
+  var isHalf=(state.round===grnd);
+  var cards='';
+  for(var i=0;i<2;i++){
+    var hl=(lead===i);
+    var ht='';for(var h=0;h<state.hp[i];h++)ht+='❤️';for(var h=state.hp[i];h<state.cfg.hp;h++)ht+='🖤';
+    cards+='<div style="background:rgba(255,255,255,.05);border:1.5px solid '+(hl?tc[i]:tc[i]+'44')+';border-radius:14px;padding:14px;text-align:center;'+(hl?'box-shadow:0 0 20px '+tc[i]+'44;':'')+'">'+(hl?'<div style="font-size:20px;">👑</div>':'')+'<div style="font-size:32px;">'+(i===0?'🔴':'🔵')+'</div><div style="color:'+tc[i]+';font-weight:700;font-family:Cinzel,serif;font-size:12px;margin:3px 0;">'+state.names[i]+'</div><div style="font-size:28px;font-weight:900;color:'+tc[i]+';font-family:\'Cinzel Decorative\',serif;">'+state.scores[i]+'</div><div style="font-size:10px;margin-top:3px;opacity:.8;">Streak: 🔥'+state.streak[i]+'</div><div style="font-size:10px;margin-top:2px;">'+ht+'</div></div>';
+  }
+  var halfContent='';
+  if(isHalf){
+    halfContent='<div class="halftime-banner"><div style="font-size:20px;margin-bottom:4px;">⚡ BABAK TENGAH!</div><div style="font-size:12px;opacity:.8;">Ronde selanjutnya = <b>RONDE EMAS</b> — semua poin ×1.5!</div></div>';
+  }
+  var lmsg=lead===-1?'<div style="color:var(--gold);font-weight:700;padding:8px;background:rgba(255,215,0,.1);border-radius:9px;margin-top:10px;">⚖️ SERI! Lanjutkan semangat!</div>':'<div style="color:'+tc[lead]+';font-weight:700;padding:8px;background:rgba(255,255,255,.05);border-radius:9px;margin-top:10px;">'+(lead===0?'🔴':'🔵')+' '+state.names[lead]+' unggul +'+Math.abs(state.scores[0]-state.scores[1])+' poin!</div>';
+  document.getElementById('reContent').innerHTML='<div style="font-size:48px;animation:popIn .6s;">'+(isHalf?'⚡':'🏁')+'</div><h2 style="font-family:\'Cinzel Decorative\',serif;color:var(--gold);font-size:20px;margin:8px 0 3px;">RONDE '+state.round+(isHalf?' — BABAK TENGAH':'')+' SELESAI!</h2><div style="opacity:.6;font-size:12px;margin-bottom:14px;">Ronde '+(state.round+1)+' dari '+MAX_ROUNDS+' segera dimulai...</div>'+halfContent+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'+cards+'</div>'+lmsg;
+  document.getElementById('reButtons').innerHTML='<button class="btn btn-gold" style="width:100%;font-size:15px;padding:13px;" onclick="nextRound()">▶ Mulai Ronde '+(state.round+1)+'</button>';
+  document.getElementById('roundEndModal').classList.add('show');
+}
+function nextRound(){
+  document.getElementById('roundEndModal').classList.remove('show');
+  state.round++;state.qInRound=0;state.turn=1-state.turn;updateUI();
+  document.getElementById('spinResult').innerHTML='<div style="font-size:12px;opacity:.5;font-style:italic;">← Putar roda untuk memulai!</div>';
+}
+
+/* ============================================================
+   GAME OVER — full stats
+   ============================================================ */
+function endGame(){
+  document.getElementById('qModal').classList.remove('show');
+  document.getElementById('roundEndModal').classList.remove('show');
+  clearInterval(qTimer);
+  var winner=state.scores[0]>state.scores[1]?0:state.scores[1]>state.scores[0]?1:-1;
+  var tc=['#FF5252','#42A5F5'];
+  var winHtml=winner===-1?'<div style="font-size:72px;animation:popIn .8s;">🤝</div><h2 style="font-family:\'Cinzel Decorative\',serif;color:var(--gold);font-size:22px;margin:8px 0;animation:glowPulse 2s infinite;">HASIL SERI!</h2><p style="opacity:.7;margin-bottom:16px;">Keduanya luar biasa!</p>':'<div style="font-size:72px;animation:popIn .8s;">🏆</div><div style="font-size:44px;animation:crownFloat 2s ease-in-out infinite;margin-bottom:3px;">👑</div><h2 style="font-family:\'Cinzel Decorative\',serif;color:'+tc[winner]+';font-size:21px;margin:3px 0;animation:glowPulse 2s infinite;">'+state.names[winner].toUpperCase()+'</h2><div style="font-family:\'Cinzel\',serif;color:var(--gold);font-size:13px;letter-spacing:3px;margin-bottom:16px;">PEMENANG!</div>';
+
+  /* Stats cards */
+  var cards='';
+  for(var i=0;i<2;i++){
+    var isW=(winner===i),isL=(winner!==-1&&winner!==i);
+    var ht='';for(var h=0;h<Math.max(0,state.hp[i]);h++)ht+='❤️';for(var h=Math.max(0,state.hp[i]);h<state.cfg.hp;h++)ht+='🖤';
+    var acc=state.totalQ>0?Math.round(state.totalCorrect[i]/(state.totalQ/2)*100)+'%':'0%';
+    cards+='<div class="card '+(i===0?'card-red':'card-blue')+'" style="text-align:center;padding:16px 10px;'+(isW?'transform:scale(1.04);':'')+(isL?'opacity:.7;':'')+'">'+(isW?'<div style="font-size:16px;margin-bottom:2px;">👑</div>':'')+'<div style="font-size:32px;">'+(i===0?'🔴':'🔵')+'</div><div style="color:'+tc[i]+';font-weight:700;font-family:Cinzel,serif;font-size:12px;margin:3px 0;">'+state.names[i]+'</div><div style="font-size:32px;font-weight:900;color:'+tc[i]+';font-family:\'Cinzel Decorative\',serif;">'+state.scores[i]+'</div><div style="font-size:10px;opacity:.7;margin-top:5px;">✅ '+state.totalCorrect[i]+' benar &nbsp;|&nbsp; 🎯 '+acc+'</div><div style="font-size:10px;opacity:.7;">🔥 Streak maks: '+state.streak[i]+'</div><div style="font-size:10px;opacity:.7;">HP Sisa: '+ht+'</div></div>';
+  }
+
+  var pesan=winner===-1?'Subhanallah! Pertarungan sangat ketat! Teruslah belajar hadits bersama-sama!':'Selamat '+state.names[winner]+'! Semoga ilmu yang didapat menjadi berkah. Teruslah menuntut ilmu!';
+  var modeLabel={normal:'Normal (7 Ronde)',marathon:'Marathon (10 Ronde)',blitz:'Blitz (5 Ronde)'}[state.mode]||'';
+  document.getElementById('goContent').innerHTML='<div style="padding-top:20px;">'+winHtml+
+    '<div style="font-size:10px;opacity:.4;letter-spacing:2px;margin-bottom:12px;font-family:Cinzel,serif;">MODE: '+modeLabel.toUpperCase()+' • '+state.totalQ+' SOAL DIMAINKAN</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">'+cards+'</div>'+
+    '<div class="card" style="margin-bottom:16px;font-size:12px;line-height:1.8;font-style:italic;opacity:.9;text-align:center;">💬 <span style="color:var(--gold);">Pesan:</span> '+pesan+'<br><br><em style="font-size:11px;opacity:.7;">"طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ"<br>Menuntut ilmu adalah kewajiban bagi setiap Muslim.</em></div>'+
+    '<div style="display:grid;gap:9px;"><button class="btn btn-gold" style="width:100%;font-size:15px;padding:14px;" onclick="resetGame()">🔄 Main Lagi (Mode Sama)</button><button class="btn btn-outline" style="width:100%;font-size:13px;" onclick="goSetup()">⚙️ Ganti Mode / Tim</button></div></div>';
+  showScreen('gameOverScreen');spawnParticles(80);
+}
+
+function goSetup(){doReset();showScreen('setupScreen');}
+function resetGame(){
+  doReset();wheelAngle=0;drawWheel(0);
+  ['joker0','joker1','double0','double1','freeze0','freeze1','steal0','steal1','shield0','shield1','hint0','hint1'].forEach(function(id){
+    var e=document.getElementById(id);if(e){e.classList.remove('used','power-active');e.style.opacity='';e.style.pointerEvents='';}
+  });
+  document.getElementById('spinResult').innerHTML='<div style="font-size:12px;opacity:.5;font-style:italic;">← Putar roda untuk memulai!</div>';
+  showScreen('wheelScreen');refreshLabels();updateUI();
+}
+function doReset(){
+  clearInterval(qTimer);isFrozen=false;qAnswered=false;
+  var cfg=MODES[selectedMode];
+  MAX_ROUNDS=cfg.rounds;Q_PER_ROUND=cfg.qPerRound;
+  state={
+    names:state.names,scores:[0,0],hp:[cfg.hp,cfg.hp],turn:0,round:1,qInRound:0,
+    powers:[{joker:1,double:1,freeze:1,steal:1,shield:1,hint:1},{joker:1,double:1,freeze:1,steal:1,shield:1,hint:1}],
+    activeDouble:false,activeSteal:false,activeShield:false,activeHint:false,
+    streak:[0,0],totalCorrect:[0,0],
+    usedBiografi:[],usedHadits:[],usedBS:[],usedSiapa:[],usedIsi:[],usedCepat:[],
+    totalQ:0,mode:selectedMode,cfg:cfg,
+  };
+}
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function showToast(msg,color){
+  var old=document.getElementById('_toast');if(old)old.remove();
+  var t=document.createElement('div');t.id='_toast';t.textContent=msg;
+  t.style.cssText='position:fixed;top:18px;left:50%;transform:translateX(-50%);background:'+color+'22;border:1.5px solid '+color+';color:'+color+';border-radius:22px;padding:9px 22px;font-weight:700;font-family:Cinzel,serif;font-size:13px;z-index:9999;animation:popIn .4s;box-shadow:0 8px 24px '+color+'44;white-space:nowrap;max-width:92vw;text-align:center;pointer-events:none;';
+  document.body.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transition='.4s';setTimeout(function(){if(t.parentNode)t.remove();},400);},2400);
+}
+function spawnParticles(cnt){
+  cnt=cnt||30;
+  var cols=['#FFD700','#00E676','#40C4FF','#FF6D00','#EA80FC','#FF4444','#FFEB3B'];
+  for(var i=0;i<cnt;i++)(function(){
+    var p=document.createElement('div');p.className='particle';
+    var sz=5+Math.random()*10,pxv=((Math.random()-.5)*300)+'px',pyv=(-(80+Math.random()*280))+'px';
+    p.style.left=(20+Math.random()*60)+'%';p.style.top=(30+Math.random()*40)+'%';
+    p.style.width=sz+'px';p.style.height=sz+'px';
+    p.style.background=cols[Math.floor(Math.random()*cols.length)];
+    p.style.setProperty('--px',pxv);p.style.setProperty('--py',pyv);
+    p.style.animationDuration=(1+Math.random()*.8)+'s';
+    p.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(p);
+    setTimeout(function(){if(p.parentNode)p.remove();},2400);
+  })();
+}
+</script>
+</body>
+</html>
